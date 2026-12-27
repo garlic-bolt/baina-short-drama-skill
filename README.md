@@ -199,4 +199,9 @@ storyboard 是设计稿，timeline 是施工图。配音完成后按真实对白
 
 ## License
 
-仓库暂未声明许可证。如需商用或二次分发，请先联系作者。
+[MIT](LICENSE) © garlic-bolt
+
+可自由使用、修改、分发，包括商业用途，只需保留版权声明与许可声明。
+
+- 本仓库**不包含任何模型权重**。CosyVoice、VoxCPM2、Stable Audio 3 等模型有各自的许可，使用前请单独确认。
+- `references/` 与 `SKILL.md` 中的规则与参数来自实测经验，按「现状」提供，不对生成结果的合规性与可用性作担保。
