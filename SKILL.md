@@ -25,7 +25,7 @@ description: 通用 AI 短视频/短剧生产流水线（双轨：外部平台�
 | 模式 | 适用 | 出图/出视频 | 音频 | 合成 |
 |---|---|---|---|---|
 | A 外部平台轨 | 本机无生成能力、或用即梦/可灵/Seedance 更划算 | 用户手工粘贴 prompt 到平台，按命名回传 | 平台 TTS 或本机 | 本机 ffmpeg / 剪映 |
-| B 本机全链路轨 | 已有本地模型 + ffmpeg + 图片生成工具 | `image_gen` / `image_edit` / `video_generation` | `/Volumes/thunder/macdata/sound-models` | 本机 ffmpeg |
+| B 本机全链路轨 | 已有本地模型 + ffmpeg + 图片生成工具 | `image_gen` / `image_edit` / `video_generation` | 本地模型目录（`$SOUND_MODELS_DIR`，默认 `~/sound-models`） | 本机 ffmpeg |
 
 开工前先问一句「走哪条轨」，默认按本机能力自动选并告知用户。B 轨的模型分工与避坑见 references/local-models.md。
 
@@ -109,7 +109,7 @@ B 轨直接用 `image_edit`（多图参考）按清单顺序传图生成。
 
 ## 能力缺失手册（遇到就查这里，不要硬试）
 
-1. **ffmpeg 没有 libass/drawtext** → 字幕走 PNG overlay（阶段 8 第二条路线）。本机两个 ffmpeg（`~/.local/bin`、`/opt/homebrew/bin`）通常都没有，别浪费时间试 `subtitles=`。
+1. **ffmpeg 没有 libass/drawtext** → 字幕走 PNG overlay（阶段 8 第二条路线）。macOS 上用 homebrew 默认装出来的 ffmpeg 通常就没有，别浪费时间试 `subtitles=`。
 2. **图片右下角有平台水印** → 作参考图时裁底边 90px 的副本，原图保留。
 3. **视频生成额度耗尽 / 连续两次明确失败** → 立即停止重试，转为 **Ken Burns 静态占位**：5 张首帧各给一种运动（推/左移/拉/右移/极缓推），`timeline.json` 的 clip 改成 `"type":"still"` + `"motion":"zoom_in"`，`assemble.py` 直接支持。同时在正文明确告知用户「画面动作与台词不匹配，仅用于对齐节奏与字幕」。
 4. **音效像噪声 / 和描述对不上** → 先查生成时长：稳定音频类模型在 `< 2.0s` 时会退化成满幅白噪声。一律按 ≥2.5s 生成再裁到目标长度，并做波峰因数体检（正常音效 ≈ 8-20 dB，< 3 dB 就是噪声）。

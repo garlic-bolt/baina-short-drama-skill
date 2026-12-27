@@ -1,6 +1,6 @@
 # 本机模型分工与避坑（B 轨）
 
-所有结论来自实测，不是文档转述。模型根目录默认 `/Volumes/thunder/macdata/sound-models`（换机器先改路径并重跑 `probe_env.py`）。
+所有结论来自实测，不是文档转述。模型根目录由环境变量 `SOUND_MODELS_DIR` 指定（默认 `~/sound-models`，换机器先设好并重跑 `probe_env.py`）。
 **下载任何新权重前先问用户**；先用已有目录里的模型，缺能力再议。
 
 ## 一、音频：角色分工

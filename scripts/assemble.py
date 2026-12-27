@@ -35,11 +35,14 @@ STILL_EXT = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 def find_ffmpeg(explicit=None):
     if explicit:
         return explicit
-    for c in ("ffmpeg", "/Users/baolinet/.local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg"):
+    env = os.environ.get("FFMPEG")
+    if env and os.path.exists(env):
+        return env
+    for c in ("ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg"):
         p = shutil.which(c) if not c.startswith("/") else (c if os.path.exists(c) else None)
         if p:
             return p
-    sys.exit("找不到 ffmpeg，请用 --ffmpeg 指定")
+    sys.exit("找不到 ffmpeg，请用 --ffmpeg 指定或用环境变量 FFMPEG")
 
 
 def has_filter(ff, name):
@@ -54,7 +57,7 @@ def has_filter(ff, name):
     return False
 
 
-def run(cmd):
+def _run_ffmpeg(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
         print("命令失败:\n" + " ".join(cmd)[:600])
@@ -135,6 +138,13 @@ def main():
     ff = find_ffmpeg(ff_arg)
     tmp = tempfile.mkdtemp(prefix="baina_")
 
+    # --dry 模式：只打印命令，不执行、不写文件
+    def run(cmd):
+        if dry:
+            print(" ·", " ".join(cmd))
+            return ""
+        return _run_ffmpeg(cmd)
+
     # ---------- 每镜规整成统一规格 ----------
     norm = []
     for i, c in enumerate(clips, 1):
@@ -161,9 +171,8 @@ def main():
                    "-c:v", "libx264", "-preset", "medium", "-crf", "19",
                    "-pix_fmt", "yuv420p", "-an", tgt]
         if dry:
-            print(" ".join(cmd))
-        else:
-            run(cmd)
+            print("[clip %d]" % i, end=" ")
+        run(cmd)
         norm.append((tgt, dur, c))
 
     # ---------- 拼接 ----------
@@ -219,11 +228,7 @@ def main():
         cmd = [ff, "-hide_banner", "-loglevel", "error", "-y"] + ins + \
               ["-filter_complex", ";".join(filt), "-map", "[aout]",
                "-ar", "48000", "-c:a", "pcm_s16le", audio_wav]
-        if dry:
-            print(" ".join(cmd))
-            audio_wav = None
-        else:
-            run(cmd)
+        run(cmd)
 
     # ---------- 字幕 ----------
     burn_srt = None
@@ -264,10 +269,10 @@ def main():
     if total:
         cmd += ["-t", "%.3f" % float(total)]
     cmd += ["-shortest", out]
-    if dry:
-        print(" ".join(cmd))
-        return
     run(cmd)
+    if dry:
+        print("# --dry：以上为将执行的命令，未生成任何文件")
+        return
     print("完成:", out)
 
 

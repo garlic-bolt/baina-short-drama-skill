@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """环境能力探测：ffmpeg 滤镜、字体、本地音频模型、ffprobe。
-用法: python probe_env.py [--models /Volumes/thunder/macdata/sound-models]
+
+用法: python probe_env.py [--models /path/to/sound-models]
+模型根目录优先级：--models 参数 > 环境变量 SOUND_MODELS_DIR > ~/sound-models
+
 输出一份「能力清单」，直接决定流水线走哪条路（字幕烧录方式、能否本地配音等）。
 """
 import os
@@ -8,14 +11,16 @@ import shutil
 import subprocess
 import sys
 
+DEFAULT_MODELS = os.environ.get("SOUND_MODELS_DIR") or os.path.expanduser("~/sound-models")
+
 MODEL_NAME_HINTS = {
     "tts": ["cosy", "voxcpm", "ming", "indextts", "qwen3-tts", "tts"],
     "sfx": ["stable-audio", "sa3", "audio"],
     "asr": ["transcribe", "whisper", "asr"],
 }
 
-FF_CANDIDATES = ["ffmpeg", "/Users/baolinet/.local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg",
-                 "/usr/local/bin/ffmpeg"]
+FF_CANDIDATES = ["ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg",
+                 "/usr/bin/ffmpeg"]
 WANT_FILTERS = ["subtitles", "ass", "drawtext", "zoompan", "xfade", "overlay", "loudnorm", "amix"]
 FONT_CANDIDATES = [
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
@@ -96,7 +101,7 @@ def scan_models(root):
 
 
 def main():
-    root = "/Volumes/thunder/macdata/sound-models"
+    root = DEFAULT_MODELS
     if "--models" in sys.argv:
         root = sys.argv[sys.argv.index("--models") + 1]
 
